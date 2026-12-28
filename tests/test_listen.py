@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from heavenremix.demo import SONGS
-from heavenremix.listen import find_tempos, level_ride, phrases
+from heavenremix.listen import find_tempos, hum, level_ride, phrases
 from heavenremix.audio import SR
 
 
@@ -49,3 +49,11 @@ def test_phrases_join_short_gaps():
     found = phrases(x)
     assert len(found) == 2
     assert abs(found[0][1] - 3) < 0.1
+
+
+def test_hum_names_notes_of_the_chord(studio):
+    _, work, charts = studio
+    rows = hum(f"{work}/dusk", charts["dusk"], 16, 1)
+    assert len(rows) == 8
+    strongest = {notes[0][0].rstrip("0123456789") for _, notes in rows[2:]}  # the first beat still holds the chord before it
+    assert strongest <= {"A", "C", "E"}

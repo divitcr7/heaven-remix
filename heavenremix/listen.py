@@ -371,6 +371,7 @@ def hum(folder, chart, bar, count, step=0.5, low=62, high=88):
     for i in range(int((len(beats) - 1) / step)):
         a, b = np.interp([i * step, (i + 1) * step], np.arange(len(beats)), beats)
         v = _between(s, a + 0.02, b, rate)
-        top = np.argsort(-v)[:3]
+        peak = np.concatenate([[True], v[1:] >= v[:-1]]) & np.concatenate([v[:-1] >= v[1:], [True]])
+        top = np.argsort(-np.where(peak, v, 0))[:3]              # a note, not the edges of the note next to it
         lines.append((i * step, [(NOTES[(low + k) % 12] + str((low + k) // 12 - 1), float(v[k] / (s.max() + 1e-9))) for k in top]))
     return lines
