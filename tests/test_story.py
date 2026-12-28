@@ -64,8 +64,8 @@ def test_fix_chords(studio):
     folder, work, _ = studio
     path = os.path.join(folder, "fix.yaml")
     with open(path, "w") as f:
-        yaml.safe_dump(dict(work=work, songs={"dusk": {"fix_chords": {2: "Em D"}}}, scenes=[{"play": "dusk"}]), f)
-    assert load(path).songs["dusk"].chords[8:16] == ["Em"] * 4 + ["D"] * 4
+        yaml.safe_dump(dict(work=work, songs={"dusk": {"fix_chords": {2: "Em D/G"}}}, scenes=[{"play": "dusk"}]), f)
+    assert load(path).songs["dusk"].chords[8:16] == ["Em"] * 4 + ["D"] * 2 + ["G"] * 2
 
 
 @pytest.mark.parametrize("full, weave", [(False, None), (True, None), (True, "dawn")])

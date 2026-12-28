@@ -17,6 +17,14 @@ Two ways out:
 
 Do not muffle that beat to make it fit. A drum loop behind a low filter is exactly what "dull" sounds like. The `energy` checks look for this in the 45 seconds before every crossing.
 
+## After it ends: don't switch off the light
+
+The same thing can happen on the other side. The crossing is bright, and then the second song starts with a dark verse that has no hats. It isn't wrong, but after all that light it feels like a door closing. Let the first song's hats run on, thin and quiet (`highpass: 5000`, around -5), until the second song brings its own. The checks mention it when the highs fall by more than 6 dB.
+
+## The bass
+
+Two basses at once is mud, so one leaves when the other arrives. If the first song's bass slides between notes, hand over early, within the first four bars. A sliding bass sounds great under its own song and sour under anyone else's chords.
+
 ## The handover
 
 Think of five things that change hands. Never move two of them in the same bar.
@@ -27,7 +35,7 @@ Think of five things that change hands. Never move two of them in the same bar.
 | 4 | an `arp` wakes up, then the first song's tune on the lead |
 | 8 | the second song's hats arrive, filtered, far away |
 | 8 to 16 | the second song's synths fade in, still playing the first song's chords |
-| 16 | the pivot: key and bass change to the second song, with a `boom`. The beat does not change here |
+| 16 | the pivot: the key moves to the second song, and the bass with it if it hasn't yet, with a `boom`. The beat does not change here |
 | 16 to 24 | the second song's tune answers. Its drums take over from the first song's |
 | 24 to 31 | both tunes at once, panned apart. The first song's drums fade to nothing |
 | 28 to 32 | a `riser` into the second song |

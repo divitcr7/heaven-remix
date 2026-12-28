@@ -7,7 +7,7 @@ title: First Light
 songs:
   first: {}
   second:
-    fix_chords: {12: "Dm Dm Dm Dm"}   # from bar 12, one chord per bar
+    fix_chords: {12: "Dm Dm Dm Dm"}   # from bar 12, one chord per bar (Dm/G splits a bar)
 scenes:
   - play: first
     bars: [start, 96]

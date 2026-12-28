@@ -99,6 +99,11 @@ def energy(story, x, report, before=45.0):
             if run > longest:
                 longest, where = run, inside[k, 0]
         report.add(longest * 2 < 8, f"energy: the drums never fade for long through {scene.name}" + (f" (weak for {longest * 2} s around {clock(where)})" if longest else ""))
+        after = rows[(t > stop + 12) & (t < stop + 50)]             # the second song may be darker by nature, so this one only tells
+        if len(after) > 4:
+            dark = np.median(inside[inside[:, 0] >= scene.start, 2]) - np.median(after[:, 2])
+            if dark > 6:
+                report.note(f"the highs fall {dark:.0f} dB once {scene.name} is over. If that feels dull, let the first song's hats carry on for a while")
 
 
 def joins(story, x, voice, report):

@@ -127,6 +127,19 @@ def points(value, bars, what="level"):
     return out
 
 
+def beats_of(text):
+    """'Am F/G' -> eight chord names, one per beat. A slash splits the bar."""
+    row = []
+    for bar in str(text).split():
+        pieces = bar.split("/")
+        if len(pieces) not in (1, 2, 4):
+            raise StoryError(f"'{bar}' should be one chord, or two split by a slash (Am/G), for one bar")
+        for piece in pieces:
+            parse_chord(piece)
+            row += [piece] * (4 // len(pieces))
+    return row
+
+
 def load_song(name, spec, work):
     folder = os.path.join(work, name)
     path = os.path.join(folder, "chart.json")
@@ -135,10 +148,10 @@ def load_song(name, spec, work):
     with open(path) as f:
         song = Song(name, folder, json.load(f))
     for bar, chords in (spec or {}).get("fix_chords", {}).items():
-        for i, chord in enumerate(str(chords).split()):
-            parse_chord(chord)
-            k = (int(bar) + i) * 4
-            song.chords[k : k + 4] = [chord] * len(song.chords[k : k + 4])
+        row, k = beats_of(chords), int(bar) * 4
+        if k + len(row) > len(song.chords):
+            raise StoryError(f"{name}: fix_chords at bar {bar} runs past the end of the song, which has {len(song.bars)} bars")
+        song.chords[k : k + len(row)] = row
     return song
 
 
@@ -231,12 +244,7 @@ def _cross(spec, songs, start):
     chords = []
     for part in spec.get("chords") or []:
         if isinstance(part, str):
-            row = []
-            for bar in part.split():
-                pieces = bar.split("/")
-                if len(pieces) not in (1, 2, 4):
-                    raise StoryError(f"{name}: '{bar}' should be one chord, or two split by a slash (Am/G), for one bar")
-                row += [p for p in pieces for _ in range(4 // len(pieces))]
+            row = beats_of(part)
         else:
             song = songs.get(part.get("song"))
             if song is None:
