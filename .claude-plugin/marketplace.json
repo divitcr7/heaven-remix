@@ -1,0 +1,12 @@
+{
+  "name": "heaven-remix",
+  "owner": { "name": "divitcr7", "url": "https://github.com/divitcr7" },
+  "metadata": { "description": "One skill that makes one kind of remix." },
+  "plugins": [
+    {
+      "name": "heaven-remix",
+      "source": "./",
+      "description": "Turn two songs you already have into one long, heavenly story remix with a wordless crossing between them."
+    }
+  ]
+}

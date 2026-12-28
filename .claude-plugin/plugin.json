@@ -1,0 +1,10 @@
+{
+  "name": "heaven-remix",
+  "version": "1.0.0",
+  "description": "Turn two songs you already have into one long, heavenly story remix with a wordless crossing between them.",
+  "author": { "name": "divitcr7", "url": "https://github.com/divitcr7" },
+  "homepage": "https://github.com/divitcr7/heaven-remix",
+  "repository": "https://github.com/divitcr7/heaven-remix",
+  "license": "MIT",
+  "keywords": ["music", "remix", "mashup", "audio"]
+}

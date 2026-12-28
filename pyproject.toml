@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "heaven-remix"
+description = "Two songs in, one story out. A skill and an engine for remixes that cross from one song into another."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+keywords = ["remix", "music", "mashup", "dj", "stem-separation", "claude-skill"]
+dynamic = ["version"]
+dependencies = [
+  "librosa>=0.10.2",
+  "numpy>=1.26",
+  "pedalboard>=0.9.8",
+  "pyloudnorm>=0.1.1",
+  "PyYAML>=6",
+  "scipy>=1.11",
+  "soundfile>=0.12",
+]
+
+[project.optional-dependencies]
+listen = ["demucs>=4.0.1", "torch>=2.2", "torchaudio>=2.2"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+heaven = "heavenremix.cli:main"
+
+[tool.setuptools]
+packages = ["heavenremix"]
+
+[tool.setuptools.dynamic]
+version = { attr = "heavenremix.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
