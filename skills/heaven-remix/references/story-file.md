@@ -51,6 +51,7 @@ Plays a song as it is.
 | `pickup` | seconds of singing to bring in before the first bar, when the first word starts early |
 | `shift` `speed` | change the key in semitones, or the speed (1.02 is 2 percent faster) |
 | `name` | what to call the scene in the timeline |
+| `crossing` | `true` when this stretch of the song is the bridge between two songs. The crossing checks then look at it |
 
 ## cross
 
@@ -68,7 +69,7 @@ An open floor. Only what you put in `layers` plays.
 | layer | what it does | settings besides `at`, `for`, `level` |
 |---|---|---|
 | `loop` | plays bars of a song, straight through or round and round | `song`, `stems` (any of `drums` `bass` `other` `vocals`), `bars: [first, count]` or several takes in turn `[[16, 4], [40, 8]]`, `shift`, `follow`, `pace`, `highpass`, `lowpass`, `wash` (reverb) |
-| `phrase` | a small moment of a song, exactly as recorded, wherever you want it again | `song`, `stems`, `from: [bar, bars]`, `lands: [bars]`, `lead` (how many bars of it come before the landing), `shift`, `highpass`, `lowpass`, `wash`, `echo` (beats), `pan` |
+| `phrase` | a small moment of a song, exactly as recorded, wherever you want it again | `song`, `stems`, `from: [bar, bars]`, `lands: [bars]`, `lead` (how many bars of it come before the landing), `shift`, `highpass`, `lowpass`, `wash`, `echo` (beats), `pan`, `ghost` (only its room and echo, not the moment itself) |
 | `swell` | a coming moment played backwards as reverb, like a breath in | `song`, `stems`, `from: [bar, bars]`, `shift` |
 | `pad` | long warm chords | `open: [from, to]`, `pump`, `bright`, `center` (middle note, 62 is D4) |
 | `arp` | running plucked notes | `open`, `per_beat`, `low` (lowest note), `echo` (beats) |

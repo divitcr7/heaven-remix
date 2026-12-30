@@ -16,7 +16,7 @@ from .synths import parse_chord, parse_tune, shift_chord
 STEMS = ("vocals", "drums", "bass", "other")
 LAYERS = {
     "loop": {"song", "stems", "bars", "shift", "follow", "highpass", "lowpass", "wash", "pace"},
-    "phrase": {"song", "stems", "from", "lands", "shift", "highpass", "lowpass", "wash", "echo", "pan", "lead"},
+    "phrase": {"song", "stems", "from", "lands", "shift", "highpass", "lowpass", "wash", "echo", "pan", "lead", "ghost"},
     "swell": {"song", "stems", "from", "shift"},
     "pad": {"open", "pump", "bright", "center"},
     "arp": {"open", "per_beat", "low", "echo"},
@@ -28,7 +28,7 @@ LAYERS = {
     "boom": set(),
 }
 COMMON = {"at", "for", "level", "fade_in", "fade_out"}
-PLAY = {"play", "name", "bars", "voice", "drums", "bass", "music", "air", "layers", "fade_in", "fade_out", "ring", "shift", "speed", "pickup"}
+PLAY = {"play", "name", "bars", "voice", "drums", "bass", "music", "air", "layers", "fade_in", "fade_out", "ring", "shift", "speed", "pickup", "crossing"}
 CROSS = {"cross", "name", "bars", "tempo", "chords", "layers"}
 
 

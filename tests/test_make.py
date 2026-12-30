@@ -77,6 +77,49 @@ def test_natural_hears_a_gap_and_a_stuck_loop(studio):
     assert [text for text in report.failed if "drops out" in text]
 
 
+def test_a_ghost_leaves_only_its_room(studio):
+    story, scene = _scene(studio, [{"phrase": {"song": "dusk", "stems": ["other"], "from": [6, 1], "lands": [2], "ghost": True, "echo": 1}}])
+    canvas = Canvas(scene)
+    phrase(canvas, story.songs, scene.layers[0])
+    assert level(canvas.bus["music"]) < -150
+    assert level(canvas.bus["wide"]) > -80
+
+
+def test_a_phrase_keeps_its_speed_in_a_foreign_tempo(studio):
+    story, scene = _scene(studio, [{"phrase": {"song": "dusk", "stems": ["drums"], "from": [5.5, 1], "lead": 0.5, "lands": [2]}}], tempo=68)
+    canvas = Canvas(scene)
+    phrase(canvas, story.songs, scene.layers[0])
+    song = story.songs["dusk"]                                   # 120 against 68 is no simple relation, so nothing is stretched
+    original = read(os.path.join(song.folder, "drums.wav"), song.time(6), song.time(6.25)).mean(1)
+    i = int(round((LEAD_IN + scene.at(2)) * SR))
+    assert np.corrcoef(original, canvas.bus["music"][i : i + len(original)].mean(1))[0, 1] > 0.95
+
+
+def test_a_bridge_and_a_muted_line_are_checked(studio):
+    folder, work, _ = studio
+    path = os.path.join(folder, "bridge.yaml")
+    scenes = [
+        {"play": "dusk", "bars": ["start", 12], "voice": [[0, 0], [8, 0], [8.2, "off"]]},
+        {"play": "dawn", "name": "bridge", "bars": [4, 12], "voice": "off", "crossing": True},
+        {"play": "dawn", "bars": [12, "end"]},
+    ]
+    with open(path, "w") as f:
+        yaml.safe_dump(dict(work=work, songs=["dusk", "dawn"], scenes=scenes), f)
+    story = load(path)
+    render(story, say=lambda _: None)
+    buses = {name: read(os.path.join(story.work, "_mix", f"{name}.wav")) for name in BUSES}
+    report = Report(say=lambda _: None)
+    natural(story, buses.get, report)
+    texts = [text for _, text in report.rows]
+    assert any("around bridge" in text for text in texts)
+    assert any("taken out of dusk" in text for text in texts) and not [text for text in report.failed if "taken out" in text]
+    for x in buses.values():                                     # and now the song drops out where its singer used to be
+        x[int(19 * SR) : int(19.8 * SR)] = 0
+    report = Report(say=lambda _: None)
+    natural(story, buses.get, report)
+    assert [text for text in report.failed if "taken out of dusk" in text]
+
+
 def test_a_whole_remix(studio):
     folder, work, charts = studio
     path = os.path.join(folder, "make.yaml")

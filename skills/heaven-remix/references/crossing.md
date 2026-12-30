@@ -38,6 +38,36 @@ End the row of bars on that chord. Then the change of key is something the first
 
 The `natural` checks look for all of this: gaps, sudden changes of tone, bars that come round too often, and synths that are too loud.
 
+## When the songs already fit: a bridge
+
+Before you build any crossing, ask what these two songs already share. Print both maps and compare.
+
+- **One scale.** If every chord of both songs comes from the same seven notes, nothing has to be moved or tuned. C minor and Eb major are the same scale. So are Bb major and G minor.
+- **A chord that leans.** Look at the last chord of the first song and the first chord of the second. If the second lies a fifth below the first (Eb, then Ab), the first song's ending is already the question and the second song's opening is the answer.
+- **Music without words.** Many songs open or close with a passage of their own where nobody sings: an intro, a solo, an outro. Two of those, back to back, are a crossing that the bands recorded themselves.
+
+When you find all three, do not build a cross scene. Play the first song to its real end with `ring`, and play the second song's wordless opening as a scene of its own, marked `crossing: true` so the checks treat it as the crossing:
+
+```yaml
+- play: first
+  bars: [start, 164]
+  ring: 4
+  layers:
+    - swell: {song: second, stems: [other, bass], from: [16, 1], at: 162, for: 2, level: 0}    # it breathes in under the last chord
+
+- play: second
+  name: the bridge
+  crossing: true
+  bars: [16, 28]
+  voice: off
+  layers:
+    - choir: {song: first, stem: other, from: [162, 1.4], for: 3, level: [[0, -22], [3, -34]]}  # the last chord stays in the air
+```
+
+No loops, no pads, no drums that were not there. Then add one touch, not five: a signature sound of the first song answering once on a chord both songs own, with a `swell` before it.
+
+This is also the answer when someone says all your crossings sound alike. The recipe is the same every time. What two songs share never is.
+
 ## Two different feels: let the pulse stay
 
 Say one song runs at 93 with a straight beat and the other at 62 with a rolling one. That is too far to bend. But 93 is one and a half times 62, so their quick notes are exactly equally fast. Do not slow anything down:

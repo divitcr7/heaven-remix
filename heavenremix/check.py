@@ -22,8 +22,14 @@ from scipy.ndimage import median_filter, uniform_filter1d
 
 from .audio import SR, fx, level, read
 from .listen import attack_lag, clock
+from .story import points
 
 FRAMES = 22050 / 64
+
+
+def crossing(scene):
+    """A cross scene, or a stretch of a song that was marked as the crossing because its own music is the bridge."""
+    return scene.kind == "cross" or bool(scene.spec.get("crossing"))
 
 
 class Report:
@@ -82,7 +88,7 @@ def energy(story, x, report, before=45.0):
     rows = curves(x)
     t = rows[:, 0]
     for i, scene in enumerate(story.scenes):
-        if scene.kind != "cross":
+        if not crossing(scene):
             continue
         since = story.scenes[i - 1].start if i else 0.0           # a song's own quiet opening is not a sag
         start, stop = max(scene.start - before, (since + scene.start) / 2), scene.start + scene.length
@@ -163,6 +169,18 @@ def repeats(scene):
     return worst
 
 
+def muted_stretches(scene):
+    """Where a song plays on without its singer: [(start, stop)] in seconds from the start of the scene."""
+    if scene.kind != "play" or scene.spec.get("voice") is None:
+        return []
+    drawn = np.array(points(scene.spec["voice"], scene.bars))
+    t = np.arange(0, scene.length, 0.25)
+    bar = np.interp(t, scene.beats, np.arange(len(scene.beats)) / 4)
+    quiet = np.interp(bar, drawn[:, 0], drawn[:, 1]) < -20
+    edges = np.flatnonzero(np.diff(np.concatenate([[0], quiet.astype(int), [0]])))
+    return [(float(t[a]), float(t[min(b, len(t) - 1)])) for a, b in zip(edges[::2], edges[1::2])]
+
+
 def natural(story, load, report):
     """What makes people say "it sounds pasted": the music stops for a moment, the tone jumps, the same bars come
     round again and again, or the new synths are louder than the songs."""
@@ -170,7 +188,7 @@ def natural(story, load, report):
     new = load("syn") + load("lead") + load("fx")
     mix = own + new + load("vox") + load("wide")
     for scene in story.scenes:
-        if scene.kind != "cross":
+        if not crossing(scene):
             continue
         a, b = max(0.0, scene.start - 6), scene.start + scene.length + 6
         part = mix[int(a * SR) : int(b * SR)]
@@ -186,6 +204,16 @@ def natural(story, load, report):
         w = slice(int(scene.start * SR), int((scene.start + scene.length) * SR))
         lead = level(own[w]) - level(new[w])
         report.add(lead > 5, f"natural: {scene.name} is made of the songs, not of synths (the songs are {lead:.1f} dB louder)")
+    for scene in story.scenes:                                   # songs often drop out under a line. Take the line away and a hole is left
+        if crossing(scene):
+            continue
+        for start, stop in muted_stretches(scene):
+            a = max(0.0, scene.start + start - 4)
+            t, deep = holes(mix[int(a * SR) : int((scene.start + stop + 4) * SR)])
+            inside = (a + t >= scene.start + start) & (a + t <= scene.start + stop)
+            if inside.any():
+                k = int(np.where(inside, deep, -99).argmax())
+                report.add(deep[k] < 9, f"natural: nothing is left empty where the voice was taken out of {scene.name} (deepest {max(0, deep[k]):.1f} dB at {clock(a + t[k])}, limit 9)")
 
 
 _AGREE = np.array([1, -1, -0.25, 0.6, 0.7, 0.6, -0.6, 0.6, 0.7, 0.6, -0.25, -1])
@@ -235,7 +263,7 @@ def harmony(story, load, report):
 
 def voice_free(story, voice, report):
     for scene in story.scenes:
-        if scene.kind != "cross" or any(l["kind"] == "loop" and "vocals" in l["stems"] for l in scene.layers):
+        if not crossing(scene) or any(l["kind"] == "loop" and "vocals" in l["stems"] for l in scene.layers):
             continue
         a, b = scene.start + 6, scene.start + scene.length - 2
         loudest = max(level(voice[int(t * SR) : int((t + 1) * SR)]) for t in np.arange(a, max(a + 1, b), 1.0))

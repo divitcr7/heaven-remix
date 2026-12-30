@@ -79,6 +79,8 @@ Nothing here happens all at once. The first song's beat carries on as if nobody 
 
 Meanwhile the speed slides from one song's tempo to the other's, a hair with every beat. You'd need a stopwatch to catch it.
 
+Not every pair needs all of that. Sometimes two songs turn out to share a scale, and the last chord of one leans straight into the first chord of the other. Then nothing is looped at all. The first song breathes out, the second breathes in, and the skill gets out of the way.
+
 ## What it believes
 
 **The beat never stops.** You can take away the voice, the bass, the whole sky. Leave the pulse.

@@ -57,7 +57,7 @@ Sometimes a person points at two seconds and says: this. Treat it as the most im
 2. **Use the recording.** Do not play it again on a synth. `phrase` lays the original sound down wherever you like: `from` is where it lives, `lead` is how much of it comes before the beat it lands on.
 3. **Put it where there is room.** Between the lines of the singing, at the start of a section, at the end. `lands` takes a list of bars. Under a busy verse it is wasted.
 4. **Let it cross.** If it fits the second song's key after a `shift` of a semitone or two, it becomes the thread that ties both songs together.
-5. **Do not wear it out.** Loud and clear once every 4 bars in the crossing, with a softer answer to one side in between. Once every 8 bars or fewer in the songs. Leave the first time it appears in the original alone, or lift it by 2 dB at most.
+5. **Do not wear it out.** Two or three times in the whole remix: where it lives, once in the crossing, and perhaps one far echo at the end. A favourite sound that returns every few bars stops being a favourite. Leave the place where it lives alone.
 6. **Make a sky out of it.** `choir` with `stem: other` stretches its chord into a cloud that sounds like the song, because it is the song.
 
 ## References to the other song

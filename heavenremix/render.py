@@ -343,11 +343,14 @@ def phrase(canvas, songs, layer):
         lands = scene.at(layer["at"] + bar)
         beat = scene.at(layer["at"] + bar + 0.25) - lands
         source = (song.time(first + count) - song.time(first)) / count / 4
-        speed = float(np.clip(source / beat, 0.94, 1.06))        # follow the tempo a little, never so far that it changes character
+        ratio = source / beat                                    # follow the tempo only where the two really belong together
+        near = min((0.5, 2 / 3, 1, 1.5, 2), key=lambda r: abs(np.log(ratio * r)))
+        speed = float(ratio * near) if abs(np.log(ratio * near)) < 0.06 else 1.0
         y = bend(x, [0, seconds], [0, seconds / speed], float(layer.get("shift", 0)))
         start = lands - (song.time(first + layer["lead"]) - song.time(first)) / speed
         gain = float(np.interp(layer["at"] + bar, *zip(*[(layer["at"] + b, v) for b, v in layer["level"]])))
-        canvas.put("music", y, start, gain)
+        if not layer.get("ghost"):                               # a ghost is only the room and the echo of the moment
+            canvas.put("music", y, start, gain)
         canvas.put("wide", hall(pad_end(y, 6), 250), start, gain + float(layer.get("wash", -5)))
         if layer.get("echo"):
             canvas.put("wide", echo(pad_end(y, 7), beat * float(layer["echo"]), 0.5), start, gain - 9)

@@ -49,6 +49,8 @@ Run them one after the other, because splitting a song into parts fills the grap
 
 Then look for the story in the numbers: where the voice is out, where the drums stop, which section is the strongest, and how each song ends.
 
+And look at the two maps side by side. Do the songs share a scale? Does the last chord of one lean into the first chord of the other? Does one end, and the other begin, with music and no voice? If so, the crossing is already there, and `references/crossing.md` shows how to use it.
+
 ## 3. Tell them the plan and wait
 
 Before you build, describe the remix in plain words: what happens in order, with rough times, how the crossing works, and how long it will be. Four or five short points. No bar numbers, no decibels.
