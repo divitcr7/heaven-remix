@@ -3,13 +3,15 @@
 import os
 
 import numpy as np
+import pytest
+import yaml
 from pedalboard import LowpassFilter
 
 from heavenremix.audio import SR, fx, level, read
-from heavenremix.check import Report, check, energy
+from heavenremix.check import Report, check, energy, natural
 from heavenremix.master import master_all
 from heavenremix.plan import draft
-from heavenremix.render import BUSES, matching_bars, render
+from heavenremix.render import BUSES, LEAD_IN, SEAM, Canvas, loop, matching_bars, phrase, render
 from heavenremix.story import load
 
 
@@ -22,6 +24,57 @@ def test_followers_stay_close_in_key(studio):
     found = matching_bars(song, [("Dm", 4), ("Bb", 4), ("Em", 4)])
     assert [shift for _, shift in found] == [0, 0, 2]
     assert found[1][0] == found[0][0] + 1
+
+
+def _scene(studio, layers, bars=8, tempo=120):
+    folder, work, _ = studio
+    path = os.path.join(folder, "scene.yaml")
+    with open(path, "w") as f:
+        yaml.safe_dump(dict(work=work, songs=["dusk", "dawn"], scenes=[dict(cross=True, bars=bars, tempo=tempo, chords=["Am"] * bars, layers=layers)]), f)
+    story = load(path)
+    return story, story.scenes[0]
+
+
+def test_pace_lets_three_beats_pass_in_two(studio):
+    story, scene = _scene(studio, [{"loop": {"song": "dusk", "stems": ["drums"], "bars": [[4, 12]], "pace": 1.5}}], tempo=80)
+    canvas = Canvas(scene)
+    loop(canvas, story.songs, scene.layers[0])
+    out = canvas.bus["low"] + canvas.bus["drums"]
+    song = story.songs["dusk"]                                   # 80 bpm here at pace 1.5 is the song's own 120
+    a, b = song.time(4), song.time(8)
+    original = read(os.path.join(song.folder, "drums.wav"), a, b)
+    i = int(LEAD_IN * SR)
+    x, y = original.mean(1), out[i : i + len(original)].mean(1)
+    assert np.corrcoef(x, y)[0, 1] > 0.9
+    assert scene.length == pytest.approx(24, abs=0.01) and SEAM < 0.1
+
+
+def test_a_phrase_lands_on_its_bar(studio):
+    story, scene = _scene(studio, [{"phrase": {"song": "dusk", "stems": ["drums"], "from": [5.5, 1], "lead": 0.5, "lands": [2, 6]}}])
+    canvas = Canvas(scene)
+    phrase(canvas, story.songs, scene.layers[0])
+    song = story.songs["dusk"]
+    original = read(os.path.join(song.folder, "drums.wav"), song.time(6), song.time(6.25)).mean(1)
+    for bar in (2, 6):
+        i = int(round((LEAD_IN + scene.at(bar)) * SR))
+        assert np.corrcoef(original, canvas.bus["music"][i : i + len(original)].mean(1))[0, 1] > 0.95
+
+
+def test_natural_hears_a_gap_and_a_stuck_loop(studio):
+    short = {"loop": {"song": "dusk", "stems": ["drums", "bass", "other"], "bars": [8, 4]}}
+    story, _ = _scene(studio, [short], bars=20)
+    render(story, say=lambda _: None)
+    load_bus = lambda name: read(os.path.join(story.work, "_mix", f"{name}.wav"))
+    buses = {name: load_bus(name) for name in BUSES}
+    report = Report(say=lambda _: None)
+    natural(story, buses.get, report)
+    assert [text for text in report.failed if "comes round too often" in text]
+    assert not [text for text in report.failed if "drops out" in text]
+    for x in buses.values():
+        x[int(20 * SR) : int(20.7 * SR)] = 0
+    report = Report(say=lambda _: None)
+    natural(story, buses.get, report)
+    assert [text for text in report.failed if "drops out" in text]
 
 
 def test_a_whole_remix(studio):

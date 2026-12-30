@@ -15,11 +15,13 @@ from .synths import parse_chord, parse_tune, shift_chord
 
 STEMS = ("vocals", "drums", "bass", "other")
 LAYERS = {
-    "loop": {"song", "stems", "bars", "shift", "follow", "highpass", "lowpass", "wash"},
+    "loop": {"song", "stems", "bars", "shift", "follow", "highpass", "lowpass", "wash", "pace"},
+    "phrase": {"song", "stems", "from", "lands", "shift", "highpass", "lowpass", "wash", "echo", "pan", "lead"},
+    "swell": {"song", "stems", "from", "shift"},
     "pad": {"open", "pump", "bright", "center"},
     "arp": {"open", "per_beat", "low", "echo"},
     "tune": {"notes", "times", "open", "pan"},
-    "choir": {"song", "from", "shift"},
+    "choir": {"song", "from", "shift", "stem"},
     "halo": {"song", "shifts"},
     "echoes": {"song"},
     "riser": set(),
@@ -175,18 +177,36 @@ def _layer(raw, scene, songs, bars):
     if "song" in LAYERS[kind]:
         if s.get("song") not in songs:
             raise StoryError(f"{where}: needs song: one of {', '.join(songs)}")
-    if kind == "loop":
+    if kind in ("loop", "phrase", "swell"):
         stems = s.get("stems", ["other"])
         s["stems"] = [stems] if isinstance(stems, str) else list(stems)
         if set(s["stems"]) - set(STEMS):
             raise StoryError(f"{where}: stems are {', '.join(STEMS)}")
+    if kind == "choir" and s.setdefault("stem", "vocals") not in STEMS:
+        raise StoryError(f"{where}: stem is one of {', '.join(STEMS)}")
+    if kind in ("phrase", "swell", "choir"):
+        first, count = s.get("from") or (None, None)
+        if first is None or count <= 0 or first < 0 or first + count > len(songs[s["song"]].bars) + 1:
+            raise StoryError(f"{where}: needs from: [first bar, how many bars], inside {s['song']}, which has {len(songs[s['song']].bars)}")
+    if kind == "phrase":
+        spots = s.get("lands", [0])
+        s["lands"] = [float(b) for b in (spots if isinstance(spots, list) else [spots])]
+        s["lead"] = float(s.get("lead", 0))
+        if any(b < 0 or s["at"] + b >= bars for b in s["lands"]):
+            raise StoryError(f"{where}: 'lands' lists bars counted from 'at', and they have to lie inside the scene")
+    if kind == "loop":
         if "bars" not in s and not s.get("follow"):
             raise StoryError(f"{where}: needs bars: [first bar, how many]")
         if "bars" in s:
-            first, count = s["bars"]
+            if not isinstance(s["bars"][0], (list, tuple)):
+                s["bars"] = [s["bars"]]                          # one take, or several that are played in turn
             total = len(songs[s["song"]].bars)
-            if first < 0 or count < 1 or first + count > total:
-                raise StoryError(f"{where}: bars {first} to {first + count} are outside {s['song']}, which has {total}")
+            for first, count in s["bars"]:
+                if first < 0 or count < 1 or first + count > total:
+                    raise StoryError(f"{where}: bars {first} to {first + count} are outside {s['song']}, which has {total}")
+        s["pace"] = float(s.get("pace", 1))
+        if not 0.25 <= s["pace"] <= 4 or (s.get("follow") and s["pace"] != 1):
+            raise StoryError(f"{where}: pace is how many of the song's beats pass in one beat here, like 1.5 or 2, and it does not go together with follow")
     if kind == "tune":
         s["notes"] = parse_tune(s.get("notes", ""))
         if not s["notes"]:
@@ -196,7 +216,7 @@ def _layer(raw, scene, songs, bars):
         if needed > bars - s["at"] + 1e-6:
             raise StoryError(f"{where}: the tune lasts {needed:g} bars but only {bars - s['at']:g} are left in the scene")
         s["for"] = needed
-    s["level"] = points(s.get("level", {"loop": 0, "pad": -28, "arp": -31, "tune": -27, "choir": -29, "halo": -13, "echoes": -13, "riser": -9, "boom": -9}[kind]), bars, f"{where} level")
+    s["level"] = points(s.get("level", {"loop": 0, "phrase": 0, "swell": -6, "pad": -28, "arp": -31, "tune": -27, "choir": -29, "halo": -13, "echoes": -13, "riser": -9, "boom": -9}[kind]), bars, f"{where} level")
     return s
 
 

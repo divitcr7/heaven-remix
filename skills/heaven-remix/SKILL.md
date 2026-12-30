@@ -43,7 +43,7 @@ heaven listen "second song.mp3" --name second
 
 Run them one after the other, because splitting a song into parts fills the graphics memory. Each run prints a map of the song. Read all of it, then check three things before you trust it:
 
-- **Tempo.** If it looks like half or double of what the song feels like, listen again with `--bpm`. If the two songs are more than about 35 percent apart, try one of them at double or half.
+- **Tempo.** If it looks like half or double of what the song feels like, listen again with `--bpm`. If the two songs are more than about 35 percent apart, try one of them at double or half, or see "Two different feels" in `crossing.md`.
 - **Bars.** Chords should change at the start of a bar. If they change on beat 2, 3 or 4, listen again with `--bar-at` and the time of a real bar start.
 - **Chords.** A chord that sticks out of the key is often a sliding bass note. `heaven hum first 40 4` shows which notes are really there. Correct it in the story with `fix_chords`.
 
@@ -67,6 +67,8 @@ The draft is correct but plain. Rewrite it with what you know. Read these before
 - `references/sound.md`: what makes it sound like heaven, with numbers
 - `references/crossing.md`: how to build the crossing, bar by bar
 - `references/story-file.md`: every setting
+
+Read "Played, not pasted" in `crossing.md` twice. It is the difference between a remix and a mashup.
 
 At the very least, replace the two placeholder tunes with the songs' real melodies (`heaven hum`), choose loops you believe in, and give each song a hint of the other.
 

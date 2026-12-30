@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from heavenremix.demo import SONGS
-from heavenremix.listen import find_tempos, hum, level_ride, phrases
+from heavenremix.listen import _track_pulse, find_tempos, hum, level_ride, phrases
 from heavenremix.audio import SR
 
 
@@ -32,6 +32,26 @@ def test_a_beat_switch_gives_two_tempos():
     parts = find_tempos(onsets, 100.0)
     assert [round(p[2]) for p in parts] == [100, 140]
     assert abs(parts[0][1] - 50) < 6
+
+
+def test_a_slow_song_can_be_named():
+    frames = 22050 / 64
+    onsets = np.zeros(int(80 * frames))
+    for t in np.arange(0, 80, 30 / 62):
+        onsets[int(t * frames)] = 1
+    assert abs(find_tempos(onsets, 80.0, bpm=62)[0][2] - 62) < 0.2
+
+
+def test_a_beatless_opening_keeps_the_beat_of_the_rest():
+    frames = 22050 / 64
+    rng = np.random.default_rng(3)
+    onsets = np.zeros(int(120 * frames))
+    onsets[: int(25 * frames)] = rng.random(int(25 * frames)) * 0.3  # singing, no drums
+    for t in np.arange(25, 120, 0.25):
+        onsets[int(t * frames)] = 1
+    pulse = _track_pulse(onsets, 0, 120, 120)
+    off = (pulse + 0.125) % 0.25 - 0.125
+    assert np.abs(off[(pulse > 0) & (pulse < 120)]).max() < 0.01
 
 
 def test_ride_lifts_quiet_parts():

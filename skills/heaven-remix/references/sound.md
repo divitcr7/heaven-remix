@@ -41,6 +41,17 @@ A remix that is heavenly from the first second has nowhere to go.
 - Before a big moment, take something away for two bars. Then a `boom` and everything back.
 - If the person says "pushy", lower the leads and arps first, then the pad's `open`. Leave the song's own drums alone.
 
+## The small thing they love
+
+Sometimes a person points at two seconds and says: this. Treat it as the most important note you get.
+
+1. **Find out what it really is.** Look at every part around that time, `other` and `bass` too. Often it is two things in a row, like a slide and the chord it lands on. Take the whole gesture.
+2. **Use the recording.** Do not play it again on a synth. `phrase` lays the original sound down wherever you like: `from` is where it lives, `lead` is how much of it comes before the beat it lands on.
+3. **Put it where there is room.** Between the lines of the singing, at the start of a section, at the end. `lands` takes a list of bars. Under a busy verse it is wasted.
+4. **Let it cross.** If it fits the second song's key after a `shift` of a semitone or two, it becomes the thread that ties both songs together.
+5. **Do not wear it out.** Loud and clear once every 4 bars in the crossing, with a softer answer to one side in between. Once every 8 bars or fewer in the songs. Leave the first time it appears in the original alone, or lift it by 2 dB at most.
+6. **Make a sky out of it.** `choir` with `stem: other` stretches its chord into a cloud that sounds like the song, because it is the song.
+
 ## References to the other song
 
 Each song should carry a secret from the other one, long before and long after the crossing.

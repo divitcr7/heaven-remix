@@ -27,32 +27,37 @@ scenes:
       - "Am F C G  Am F C G  Am F C G  Am F C C"
       - "Dm Bb F C  Dm Bb F C  Dm Bb F C  Dm Bb F C"
     layers:
+      # long rows of bars, not short loops: both bands simply play on without their singers
       # the beat: dusk carries on, dawn arrives as far away hats and slowly takes over
-      - loop: {song: dusk, stems: [drums], bars: [16, 4], level: [[0, 0], [16, -1], [24, -6], [31, -18]]}
-      - loop: {song: dawn, stems: [drums], bars: [16, 4], at: 8, level: [[0, -12], [8, -5], [16, 0]], highpass: [[0, 1200], [12, 60]]}
+      - loop: {song: dusk, stems: [drums], bars: [4, 16], level: [[0, 0], [16, -1], [24, -6], [31, -18]]}
+      - loop: {song: dawn, stems: [drums], bars: [4, 16], at: 8, level: [[0, -12], [8, -5], [16, 0]], highpass: [[0, 1200], [12, 60]]}
       # the floor: one bass at a time
-      - loop: {song: dusk, stems: [bass], bars: [16, 4], for: 16}
-      - loop: {song: dawn, stems: [bass], bars: [16, 4], at: 16}
+      - loop: {song: dusk, stems: [bass], bars: [4, 16], for: 16}
+      - loop: {song: dawn, stems: [bass], bars: [4, 16], at: 16}
       # the air: both songs' synths, always on the same chord
       - loop: {song: dusk, stems: [other], follow: true, level: [[0, 0], [16, -1], [31, -9]]}
       - loop: {song: dawn, stems: [other], follow: true, at: 8, level: [[0, -14], [8, -4], [23, 1]]}
-      - pad: {level: [[0, -27], [16, -23], [31, -22]], open: [1200, 6500], bright: true}
-      - arp: {at: 4, level: [[0, -32], [12, -26]], open: [1200, 7000]}
+      - pad: {level: [[0, -29], [16, -26], [31, -25]], open: [1200, 6500], bright: true}
+      - arp: {at: 4, level: [[0, -34], [12, -29]], open: [1200, 7000]}
       # the singers: dusk's tune, dawn's answer, then both
-      - tune: {at: 4, for: 8, level: -25, open: [1200, 2600], notes: "E5:3 D5:1 C5:3 A4:1 G4:3 C5:1 D5:4 E5:3 G5:1 A5:3 G5:1 E5:3 D5:1 D5:4"}
-      - tune: {at: 16, for: 8, level: -23, open: [2000, 3600], pan: 0.2, notes: "F5:2 A5:2 F5:2 D5:2 C5:2 F5:2 E5:4 F5:2 A5:2 Bb5:2 A5:2 A5:2 G5:2 G5:4"}
-      - tune: {at: 24, for: 7, level: -23, open: [2600, 4400], pan: -0.35, notes: "A5:3 F5:1 F5:3 D5:1 C5:3 F5:1 E5:4 F5:3 A5:1 Bb5:3 F5:1 A5:4"}
-      - tune: {at: 24, for: 7, level: -25, open: [2600, 4400], pan: 0.35, notes: "D5:4 D5:4 F5:4 G5:4 A5:4 F5:4 F5:4"}
+      - tune: {at: 4, for: 8, level: -27, open: [1200, 2600], notes: "E5:3 D5:1 C5:3 A4:1 G4:3 C5:1 D5:4 E5:3 G5:1 A5:3 G5:1 E5:3 D5:1 D5:4"}
+      - tune: {at: 16, for: 8, level: -25, open: [2000, 3600], pan: 0.2, notes: "F5:2 A5:2 F5:2 D5:2 C5:2 F5:2 E5:4 F5:2 A5:2 Bb5:2 A5:2 A5:2 G5:2 G5:4"}
+      - tune: {at: 24, for: 7, level: -26, open: [2600, 4400], pan: -0.35, notes: "A5:3 F5:1 F5:3 D5:1 C5:3 F5:1 E5:4 F5:3 A5:1 Bb5:3 F5:1 A5:4"}
+      - tune: {at: 24, for: 7, level: -27, open: [2600, 4400], pan: 0.35, notes: "D5:4 D5:4 F5:4 G5:4 A5:4 F5:4 F5:4"}
       - boom: {at: 16, level: -10}
-      - riser: {at: 28, level: -8}
+      - swell: {song: dawn, stems: [other], from: [0, 1], at: 29, level: -3}      # its first chord, breathed in backwards
+      - riser: {at: 28, level: -17}
 
   - play: dawn
     bars: [start, end]
     air: {voice: -9, music: -12}
     fade_out: 3
     layers:
-      - boom: {at: 0, level: -8}
-      - pad: {level: [[0, -25], [12, -25], [19, -23]], open: [1400, 3200]}
+      - boom: {at: 0, level: -13}
+      # the light of the crossing fades here, inside the song, and not on the seam
+      - pad: {for: 8, level: [[0, -25], [8, -27]], open: [6000, 1800], bright: true, fade_in: 0.05}
+      - arp: {for: 8, level: [[0, -29], [8, -36]], open: [6500, 1800], fade_in: 0.05}
+      - pad: {at: 8, level: [[0, -27], [11, -23]], open: [1800, 3400]}
       - loop: {song: dusk, follow: true, level: -10, highpass: 250}      # dusk never quite leaves
       - halo: {song: dawn, at: 8, for: 8, level: -13}
       - echoes: {song: dawn, level: -13}

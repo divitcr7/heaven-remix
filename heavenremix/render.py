@@ -143,7 +143,7 @@ def matching_bars(song, chords, around=0.0, inside=None):
     typical = np.percentile(levels, 70)
     options = []
     for bar in range(len(song.bars)):
-        if inside and not inside[0] <= bar < inside[0] + inside[1]:
+        if inside and not any(first <= bar < first + count for first, count in inside):
             continue
         row = song.chords[bar * 4 : bar * 4 + 4]
         if len(set(row)) == 1:
@@ -206,13 +206,22 @@ def loop(canvas, songs, layer):
                 x = made[key]
                 put(out, x, beats[k] - start, np.clip(0.7 * (typical - level(x)), -8, 8))
         else:
-            first, count = layer["bars"]
-            total, done = int(round(span * 4)), 0
-            while done < total:
-                n = min(count * 4, total - done)
-                x = fit(song, stem, first, n, beats[done : done + n + 1], float(layer.get("shift", 0)), 0.3 if done + n == total and stem != "drums" else 0)
-                put(out, x, beats[done] - start)
-                done += n
+            pace, takes = layer["pace"], layer["bars"]           # with pace 1.5, three of its beats pass in two of ours
+            place = np.arange(len(beats))
+            total, done, turn = span * 4 * pace, 0.0, 0
+            while done < total - 1e-6:
+                first, count = takes[turn % len(takes)]
+                n = min(count * 4, int(np.ceil(total - done - 1e-6)))
+                target = np.interp((done + np.arange(n + 1)) / pace, place, beats)
+                over = max(0.0, (done + n - total) / pace)       # a last beat that would stick out past the end
+                if over:
+                    target[-1] += over * (beats[-1] - beats[-2])
+                last = done + n >= total - 1e-6
+                x = fit(song, stem, first, n, target, float(layer.get("shift", 0)), 0.3 if last and stem != "drums" else 0)
+                put(out, x, target[0] - start)
+                done, turn = done + n, turn + 1
+            if stem == "drums":
+                out = out[: int((SEAM + beats[-1] - start) * SR)]
         for kind in ("highpass", "lowpass"):
             if kind in layer:
                 out = moving_filter(out, kind, layer[kind], scene, at)
@@ -276,7 +285,7 @@ def choir(canvas, songs, layer):
     scene, song = canvas.scene, songs[layer["song"]]
     first, count = layer["from"]
     start, stop = scene.at(layer["at"]), scene.at(layer["at"] + layer["for"])
-    x = cut(song, "vocals", song.time(first), song.time(first + count))
+    x = cut(song, layer["stem"], song.time(first), song.time(first + count))
     x = synths.smear(repitch(x, float(layer.get("shift", 0))), (stop - start + 3) / (len(x) / SR), seed=int(first * 7) % 97)[: int((stop - start + 3) * SR)]
     x = shape(normal(fx(x, HighpassFilter(220), LowpassFilter(8000))), layer, scene, layer["at"], 3.0, 4.0)
     drift = np.sin(2 * np.pi * np.arange(len(x)) / SR / 17) * 0.4
@@ -319,11 +328,50 @@ def riser(canvas, songs, layer):
     canvas.put("fx", synths.riser(stop - start, 5 + int(layer["at"])), start, layer["level"][0][1])
 
 
+def phrase(canvas, songs, layer):
+    """A small moment of a song, exactly as it was recorded, laid down wherever it should be heard again."""
+    scene, song = canvas.scene, songs[layer["song"]]
+    first, count = layer["from"]
+    x = sum(cut(song, stem, song.time(first), song.time(first + count)) for stem in layer["stems"])
+    for kind, make in (("highpass", HighpassFilter), ("lowpass", LowpassFilter)):
+        if kind in layer:
+            x = fx(x, make(float(layer[kind])), make(float(layer[kind])))
+    seconds, side = len(x) / SR, float(layer.get("pan", 0))
+    x = fade(x, float(layer.get("fade_in", 0.02)), float(layer.get("fade_out", min(0.8, seconds / 3))))
+    x = x * np.array([min(1, 1 - side), min(1, 1 + side)], "float32")
+    for k, bar in enumerate(layer["lands"]):                        # `lead` is how much of it comes before the bar it lands on
+        lands = scene.at(layer["at"] + bar)
+        beat = scene.at(layer["at"] + bar + 0.25) - lands
+        source = (song.time(first + count) - song.time(first)) / count / 4
+        speed = float(np.clip(source / beat, 0.94, 1.06))        # follow the tempo a little, never so far that it changes character
+        y = bend(x, [0, seconds], [0, seconds / speed], float(layer.get("shift", 0)))
+        start = lands - (song.time(first + layer["lead"]) - song.time(first)) / speed
+        gain = float(np.interp(layer["at"] + bar, *zip(*[(layer["at"] + b, v) for b, v in layer["level"]])))
+        canvas.put("music", y, start, gain)
+        canvas.put("wide", hall(pad_end(y, 6), 250), start, gain + float(layer.get("wash", -5)))
+        if layer.get("echo"):
+            canvas.put("wide", echo(pad_end(y, 7), beat * float(layer["echo"]), 0.5), start, gain - 9)
+
+
+def swell(canvas, songs, layer):
+    """The room of a coming moment, played backwards, so the music seems to breathe in before it."""
+    scene, song = canvas.scene, songs[layer["song"]]
+    first, count = layer["from"]
+    start, stop = scene.at(layer["at"]), scene.at(layer["at"] + layer["for"])
+    x = sum(cut(song, stem, song.time(first), song.time(first + count)) for stem in layer["stems"])
+    x = repitch(fade(x, 0.01, 0.1), float(layer.get("shift", 0)))
+    room = hall(pad_end(x, stop - start + 1), 200, 0.97)[::-1]
+    n = int((stop - start) * SR)
+    tail = room[-n - int(0.02 * SR) :][:n]
+    tail = tail * (np.linspace(0, 1, len(tail)) ** 1.6)[:, None].astype("float32")
+    canvas.put("wide", fade(normal(tail), 0.05, 0.03) * db(-21), start, layer["level"][0][1])
+
+
 def boom(canvas, songs, layer):
     canvas.put("fx", synths.boom(), canvas.scene.at(layer["at"]), layer["level"][0][1])
 
 
-DRAW = {f.__name__: f for f in (loop, pad, arp, tune, choir, halo, echoes, riser, boom)}
+DRAW = {f.__name__: f for f in (loop, phrase, swell, pad, arp, tune, choir, halo, echoes, riser, boom)}
 
 
 def _render_scene(path, work, index, folder):

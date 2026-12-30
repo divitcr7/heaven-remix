@@ -41,6 +41,10 @@ def bend(x, source, target, shift=0.0):
     out_length = int(round(target[-1] * SR))
     if np.allclose(rates, 1, atol=1e-5) and shift == 0 and abs(source[0] - target[0]) < 1e-6:
         return x[:out_length]
+    if shift == 0 and np.abs((source - source[0]) - (target - target[0])).max() < 0.003 and source[0] >= target[0]:
+        i = int(round((source[0] - target[0]) * SR))             # already in time: the untouched recording always sounds best
+        if len(x) - i >= out_length:
+            return x[i : i + out_length]
     head = int(0.5 * SR)                                         # room for the stretcher to warm up and ring out
     padded = np.pad(x, ((head, head), (0, 0)))
     steady = np.ptp(rates) < 1e-4

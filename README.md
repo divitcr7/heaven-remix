@@ -58,6 +58,7 @@ You don't need a word of music theory. Talk the way you would to a friend who ha
 |---|---|
 | which song comes first | a story has a direction |
 | the part you'd never let anyone touch | it will build toward that part and leave it alone |
+| the two seconds you always rewind for | it will find them, bring them back where there is room, and let them lead the way into the second song |
 | the part you always skip | it can thin it out, soften it or play it without words |
 | how you want to feel halfway through | "weightless" and "unstoppable" lead to two different crossings |
 | what you'll play it on | a kitchen speaker and good headphones want different things |
@@ -86,6 +87,8 @@ Meanwhile the speed slides from one song's tempo to the other's, a hair with eve
 
 **The singer is the singer.** Their voice may echo, bloom into a choir or float an octave up. Nobody else is added, nobody is imitated, and no one writes them new words.
 
+**Played, not pasted.** The crossing isn't a loop with effects on it. It's long stretches of both recordings, running straight through, on chords the first song was going to play anyway.
+
 **Every new note asks permission.** The synths have no presets and no favourite riffs. They read the chords of your songs and play those.
 
 **Each song keeps a secret from the other.** Long before they meet, a trace of the second song is already hiding in the first. You won't notice until the second listen.
@@ -97,17 +100,21 @@ Meanwhile the speed slides from one song's tempo to the other's, a hair with eve
 A computer has no idea whether something is beautiful. It can tell you where it's broken, though, and most remixes that feel wrong are broken somewhere specific. So every finished remix has to answer the questions a picky listener would ask. This is part of what the example story gets back:
 
 ```
-PASS  energy: highs on the way through crossing never sags (deepest -1.6 dB at 0:54.0, limit -7.5)
+PASS  energy: highs on the way through crossing never sags (deepest -2.2 dB at 0:54.0, limit -7.5)
 PASS  energy: the drums never fade for long through crossing
-PASS  joins: no clicks (worst 1.00 at 1:03.6, limit 2.4)
+PASS  joins: no clicks (worst 0.91 at 0:59.7, limit 2.4)
+PASS  natural: the tone never jumps around crossing (biggest 5.1 dB at 0:40.2, limit 6)
+PASS  natural: crossing is made of the songs, not of synths (the songs are 6.8 dB louder)
 PASS  voice: crossing is pure music (loudest voice -120 dB)
-PASS  voice: words stay on top in dawn (new layers add 0.9 dB behind the singer, most at 2:05.0: 1.2 dB)
+PASS  voice: words stay on top in dawn (new layers add 0.9 dB behind the singer, most at 2:05.0: 1.0 dB)
 PASS  timing: crossing, bars 0 to 16, hits land -2 ms from the grid
-PASS  harmony: tune in crossing, bar 0, agree with the music (0.38)
+PASS  harmony: tune in crossing, bar 0, agree with the music (0.61)
 PASS  finish: Dusk to Dawn, by hand (Loud).wav is loud enough and not crushed (-10.5 LUFS)
 ```
 
-The energy check has a story. One early remix passed everything, and a listener still said it went flat somewhere before the songs changed over. They were right. For a dozen seconds the highs had dropped by 12 dB and the drums had all but vanished, and the volume meter never noticed. That moment is a test now. The best check in here started as somebody's shrug.
+The energy check has a story. One early remix passed everything, and a listener still said it went flat somewhere before the songs changed over. They were right. For a dozen seconds the highs had dropped by 12 dB and the drums had all but vanished, and the volume meter never noticed. That moment is a test now.
+
+The natural check has one too. Another crossing passed every test we had and still felt assembled, like furniture: short loops, half a second of nothing before the second song, and synths doing the work the bands should have done. Now the bands simply play on without their singers. The best checks in here started as somebody's shrug.
 
 ## The story file
 

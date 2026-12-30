@@ -48,7 +48,7 @@ def _pulse(onsets, start, stop, tempos, per_beat):
 
 def find_tempos(onsets, seconds, bpm=None):
     """Tempo for every part of the song: [(start, stop, bpm)]. Songs that switch beats get more than one."""
-    tempos = np.arange(68, 172, 0.5)
+    tempos = np.arange(min(68, bpm - 3) if bpm else 68, max(172, bpm + 3) if bpm else 172, 0.5)
     hop, width = 4.0, 16.0
     starts = np.arange(0, max(hop, seconds - width / 2), hop)
     score = np.zeros((len(starts), len(tempos)))
@@ -103,6 +103,18 @@ def find_tempos(onsets, seconds, bpm=None):
     return exact
 
 
+def _steady_line(centres, phases, reach=0.012):
+    """Most songs are made on a computer and never drift. Then the clear parts know the beat of the unclear
+    parts better than those do themselves, for example under a sung opening without drums."""
+    slopes = np.subtract.outer(phases, phases)[np.triu_indices(len(phases), 4)] / np.subtract.outer(centres, centres)[np.triu_indices(len(centres), 4)]
+    slope = np.median(slopes)
+    start = np.median(phases - slope * centres)
+    near = np.abs(phases - slope * centres - start) < reach
+    if near.mean() < 0.7:
+        return None
+    return np.poly1d(np.polyfit(centres[near], phases[near], 1))(centres)
+
+
 def _track_pulse(onsets, a, b, bpm):
     """Times of every eighth note between a and b, following slow drift."""
     eighth = 30 / bpm
@@ -116,8 +128,13 @@ def _track_pulse(onsets, a, b, bpm):
     strong = np.array(weights) > 0.35 * np.max(weights)          # quiet windows guess, so let their neighbours decide
     centres, phases = np.array(centres)[strong], np.unwrap(np.array(phases)[strong], period=eighth)
     if len(phases) > 4:
-        phases = median_filter(phases, 5, mode="nearest")
-        phases = gaussian_filter1d(phases, 1.0, mode="nearest")
+        steady = _steady_line(centres, phases)
+        if steady is not None:
+            ends = np.array([a - 10, b + 10])
+            centres, phases = ends, np.poly1d(np.polyfit(centres, steady, 1))(ends)
+        else:
+            phases = median_filter(phases, 5, mode="nearest")
+            phases = gaussian_filter1d(phases, 1.0, mode="nearest")
     k = np.arange(int(np.floor((a - phases[0]) / eighth)) - 1, int((b - phases[-1]) / eighth) + 3)
     raw = k * eighth
     return raw + np.interp(raw, centres, phases)

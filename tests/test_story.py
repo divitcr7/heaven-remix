@@ -44,6 +44,10 @@ def test_scenes_follow_each_other(studio):
         ({"play": "dusk", "layers": [{"tune": {"notes": "H5:2"}}]}, "not a note"),
         ({"play": "dusk", "bars": [0, 8], "layers": [{"tune": {"notes": "A5:4", "times": 9}}]}, "the tune lasts"),
         ({"play": "dusk", "layers": [{"loop": {"song": "dawn", "bars": [18, 8]}}]}, "are outside dawn"),
+        ({"play": "dusk", "layers": [{"loop": {"song": "dawn", "bars": [[4, 8], [18, 8]]}}]}, "are outside dawn"),
+        ({"play": "dusk", "layers": [{"loop": {"song": "dawn", "follow": True, "pace": 2}}]}, "pace is how many"),
+        ({"play": "dusk", "layers": [{"phrase": {"song": "dawn"}}]}, "needs from"),
+        ({"play": "dusk", "bars": [0, 8], "layers": [{"phrase": {"song": "dawn", "from": [4, 1], "lands": [2, 9]}}]}, "inside the scene"),
         ({"cross": True, "bars": 8, "tempo": 120, "chords": ["Am F"]}, "only 2 bars of chords"),
         ({"cross": True, "bars": 1, "tempo": 120, "chords": ["Am/F/C"]}, "should be one chord"),
     ],
@@ -77,7 +81,7 @@ def test_drafts_are_valid_stories(studio, full, weave):
     story = load(path)
     assert [s.kind for s in story.scenes] == ["play", "cross", "play"]
     if full:
-        assert abs(story.scenes[0].length - charts["dusk"]["seconds"]) < 0.05
+        assert abs(story.scenes[0].length - charts["dusk"]["end"]) < 0.05  # every bar, but not the silence after them
 
 
 def test_the_example_is_a_valid_story(studio):

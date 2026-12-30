@@ -145,7 +145,7 @@ def pad(chords, times, center=62, bright=False, seed=0):
 def arp(chords, times, per_beat=4, low=60, pattern=(0, 2, 1, 3, 2, 4, 3, 5)):
     """Plucked notes running up and down the chord, bouncing between left and right."""
     out = np.zeros((int((times[-1] - times[0] + 1) * SR), 2), "float32")
-    k = 0
+    k, rng = 0, np.random.default_rng(len(chords) + low)         # nobody plays every note equally hard or exactly on the grid
     for i, chord in enumerate(chords):
         root, minor = parse_chord(chord)
         base = low + (root - low) % 12
@@ -156,9 +156,10 @@ def arp(chords, times, per_beat=4, low=60, pattern=(0, 2, 1, 3, 2, 4, 3, 5)):
         shape = np.exp(-np.arange(n) / SR / 0.1) * np.minimum(1, np.arange(n) / 90)
         for j in range(per_beat):
             f = np.full(n, float(hertz(ladder[pattern[k % len(pattern)]])))
-            y = (saw(f) + saw(f * 1.004, 0.3)) * shape * (1.0 if j == 0 else 0.66)
+            y = (saw(f) + saw(f * 1.004, 0.3)) * shape * (1.0 if j == 0 else 0.66) * rng.uniform(0.78, 1.1)
+            late = 0.0 if j == 0 else rng.uniform(0, 0.007)
             side = 0.5 + 0.34 * (-1) ** k
-            put(out, np.stack([y * (1 - side) ** 0.5, y * side**0.5], 1).astype("float32"), times[i] - times[0] + j * step)
+            put(out, np.stack([y * (1 - side) ** 0.5, y * side**0.5], 1).astype("float32"), times[i] - times[0] + j * step + late)
             k += 1
     return out
 
@@ -168,13 +169,16 @@ def lead(tune, beat_at, glide=0.07):
     total = sum(length for _, length in tune)
     n = int((beat_at(total) + 0.4) * SR)
     pitch, gate, i, beat, last = np.zeros(n), np.zeros(n), 0, 0.0, None
+    rng = np.random.default_rng(len(tune))
     first = next((m for m, _ in tune if m is not None), 69)
     for midi, length in tune:
         beat += length
         j = int(beat_at(beat) * SR)
         if midi is not None:
             pitch[i:j], last = midi, midi
-            gate[i : max(i, j - int(0.03 * SR))] = 1
+            stop = max(i, j - int(0.03 * SR))
+            t = np.arange(stop - i) / SR                         # each note leans in a little and then lets go
+            gate[i:stop] = rng.uniform(0.82, 1.0) * (0.7 + 0.3 * np.exp(-t / 0.9)) * np.minimum(1, 0.55 + t * 5)
         else:
             pitch[i:j] = last if last is not None else first
         i = j

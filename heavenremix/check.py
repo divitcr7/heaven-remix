@@ -4,6 +4,7 @@ Every check answers one question a listener would ask:
   timing     does every loop land on the beat?
   energy     does it sag, go dull or lose its drums on the way into the crossing?
   joins      does anything jump or click where one scene meets the next?
+  natural    does the crossing sound played, or cut out and pasted together?
   harmony    do the added notes agree with the music underneath?
   voice      can you still hear every word, and is the crossing free of them?
   finish     is it loud, clean and safe on one small speaker?
@@ -17,6 +18,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from pedalboard import HighpassFilter, LowpassFilter
+from scipy.ndimage import median_filter, uniform_filter1d
 
 from .audio import SR, fx, level, read
 from .listen import attack_lag, clock
@@ -126,6 +128,66 @@ def joins(story, x, voice, report):
     report.add(worst < 2.4, f"joins: no clicks (worst {worst:.2f} at {clock(where)}, limit 2.4)")
 
 
+def colour_jumps(x, step=0.25, width=1.3):
+    """How suddenly the tone changes, at every quarter second: the mean change over 40 bands, in dB."""
+    import librosa
+
+    rate = 22050 / 512
+    bands = librosa.power_to_db(librosa.feature.melspectrogram(y=librosa.resample(x.mean(1), orig_sr=SR, target_sr=22050), sr=22050, n_mels=40, hop_length=512) + 1e-6)
+    rows = []
+    for t in np.arange(width + 0.2, len(x) / SR - width - 0.2, step):
+        before, after = bands[:, int((t - width) * rate) : int(t * rate)], bands[:, int(t * rate) : int((t + width) * rate)]
+        rows.append((t, float(np.abs(before.mean(1) - after.mean(1)).mean())))
+    return np.array(rows)
+
+
+def holes(x, width=0.35, step=0.1, around=4.0):
+    """Moments where the music drops out: how far each third of a second falls below the seconds around it."""
+    power = uniform_filter1d((x**2).mean(1).astype("float64"), int(width * SR))[:: int(step * SR)]
+    loud = 10 * np.log10(power + 1e-9)
+    usual = median_filter(loud, int(2 * around / step) | 1, mode="nearest")
+    return np.arange(len(loud)) * step, usual - loud
+
+
+def repeats(scene):
+    """The longest run of one and the same recording in a crossing: (times in a row, layer number, what)."""
+    worst = (0, 0, "")
+    for number, layer in enumerate(scene.layers, 1):
+        if layer["kind"] != "loop" or layer.get("follow") or layer["level"][0][1] < -14 and len(layer["level"]) == 1:
+            continue
+        length = sum(count for _, count in layer["bars"])
+        times = layer["for"] * layer["pace"] / length
+        for stem in layer["stems"]:
+            weight = times if stem != "drums" else times / 2     # a drum pattern may come round more often than a melody
+            worst = max(worst, (weight, number, f"{layer['song']} {stem}, {length} bars, {times:.1f} times"))
+    return worst
+
+
+def natural(story, load, report):
+    """What makes people say "it sounds pasted": the music stops for a moment, the tone jumps, the same bars come
+    round again and again, or the new synths are louder than the songs."""
+    own = load("low") + load("drums") + load("music")
+    new = load("syn") + load("lead") + load("fx")
+    mix = own + new + load("vox") + load("wide")
+    for scene in story.scenes:
+        if scene.kind != "cross":
+            continue
+        a, b = max(0.0, scene.start - 6), scene.start + scene.length + 6
+        part = mix[int(a * SR) : int(b * SR)]
+        t, deep = holes(part)
+        inside = (t > 1) & (t < len(part) / SR - 1)
+        k = int(np.where(inside, deep, -99).argmax())
+        report.add(deep[k] < 9, f"natural: the music never drops out around {scene.name} (deepest {max(0, deep[k]):.1f} dB at {clock(a + t[k])}, limit 9)")
+        jumps = colour_jumps(part)
+        k = int(jumps[:, 1].argmax())
+        report.add(jumps[k, 1] < 6, f"natural: the tone never jumps around {scene.name} (biggest {jumps[k, 1]:.1f} dB at {clock(a + jumps[k, 0])}, limit 6)")
+        times, number, what = repeats(scene)
+        report.add(times <= 3, f"natural: nothing comes round too often in {scene.name}" + (f" (most: layer {number}, {what})" if what else ""))
+        w = slice(int(scene.start * SR), int((scene.start + scene.length) * SR))
+        lead = level(own[w]) - level(new[w])
+        report.add(lead > 5, f"natural: {scene.name} is made of the songs, not of synths (the songs are {lead:.1f} dB louder)")
+
+
 _AGREE = np.array([1, -1, -0.25, 0.6, 0.7, 0.6, -0.6, 0.6, 0.7, 0.6, -0.25, -1])
 
 
@@ -142,7 +204,13 @@ def agreement(a, b):
     table = _AGREE[(np.arange(12)[:, None] - np.arange(12)[None]) % 12]
     x, y = _chroma(a), _chroma(b)
     n = min(x.shape[1], y.shape[1])
-    return float(np.einsum("it,ij,jt->t", x[:, :n], table, y[:, :n]).mean())
+    size = 2048                                                  # samples in one frame: 1024 at half the sample rate
+    n = min(n, len(a) // size)
+    power = (a[: n * size] ** 2).mean(1).reshape(n, size).mean(1)  # only while the first one sounds: rests are not wrong notes
+    sounding = power[:n] > 1e-5
+    if sounding.sum() < 20:
+        sounding[:] = True
+    return float(np.einsum("it,ij,jt->t", x[:, :n], table, y[:, :n])[sounding].mean())
 
 
 def harmony(story, load, report):
@@ -150,15 +218,15 @@ def harmony(story, load, report):
     voice = load("vox")
     sung = []
     for scene in story.scenes:
-        for a in range(0, max(1, int(scene.bars)), 16):
-            i, j = int((scene.start + scene.at(a)) * SR), int((scene.start + scene.at(min(a + 16, scene.bars))) * SR)
-            j = min(j, i + 24 * SR)
+        for a in range(0, max(1, int(scene.bars)), 8):
+            i, j = int((scene.start + scene.at(a)) * SR), int((scene.start + scene.at(min(a + 8, scene.bars))) * SR)
             if j - i < 4 * SR:
                 continue
             if level(voice[i:j]) > -30:
                 sung.append(agreement(voice[i:j], music[i:j]))
             for name, layer in (("synths", new), ("tune", line)):
-                if level(layer[i:j]) > -48:
+                loud = uniform_filter1d((layer[i:j] ** 2).mean(1), 4410) > 1e-5
+                if loud.sum() > 2 * SR:                          # a note or two on the edge say nothing about a tune
                     score = agreement(layer[i:j], music[i:j])
                     report.add(score > 0.08, f"harmony: {name} in {scene.name}, bar {a}, agree with the music ({score:.2f})")
     if sung:
@@ -231,14 +299,14 @@ def _question(job):
     elif what == "voice":
         voice_free(story, load("vox"), report)
     else:
-        dict(words=words, timing=timing, harmony=harmony)[what](story, load, report)
+        dict(words=words, timing=timing, harmony=harmony, natural=natural)[what](story, load, report)
     return report.rows, lines
 
 
 def check(story, say=print, longest=720, jobs=None):
     with open(os.path.join(story.work, "_mix", "marks.json")) as f:
         files = list(json.load(f).get("files", {}).values())
-    questions = ["energy", "joins", "voice", "words", "timing", "harmony", *files]
+    questions = ["energy", "joins", "natural", "voice", "words", "timing", "harmony", *files]
     report = Report(say)
     jobs = jobs or max(1, min(4, (os.cpu_count() or 2) // 3))
     work = [(q, story.path, story.work, longest) for q in questions]

@@ -6,6 +6,48 @@ This is the minute people will remember. It is pure music: both beats, both tune
 
 24 to 32 bars, 45 to 60 seconds. Under 16 bars it is a DJ transition. Over 40 it is a third song.
 
+## Played, not pasted
+
+Some crossings sound assembled, like furniture. That happens when they are built from short loops. The notes can be right and the beat can be right, and it still sounds like a machine, because no band plays the same four bars five times in the same way.
+
+**Let the songs play on.** Do not loop. Take a long row of bars that really follow each other in the song, 8 to 16 of them, and play them straight through without the voice: drums, bass and music from the same bars. It is the same band in the same room, so it cannot sound pasted.
+
+```yaml
+- loop: {song: first, stems: [drums], bars: [58, 12]}
+- loop: {song: first, stems: [bass], bars: [58, 12], for: 12}
+- loop: {song: first, stems: [other], bars: [58, 12], for: 12, level: 2}
+```
+
+**Find where the song already does it.** Most songs have a place where the singer stops and the band goes on, usually after the first chorus. Look at what comes right before that place. If the end of the song looks the same, jump from there into it, and nobody can hear the jump, because the song has made it once already.
+
+**Walk there on the song's own chords.** Print both songs with `heaven map first --every 1` and look for a chord in the first song that leads into the second one.
+
+| the first song can reach | and the second song starts on | what it feels like |
+|---|---|---|
+| the fifth of the new key (A, then Dm) | its home chord | coming home |
+| the same fifth (A) | the chord above it (Bb) | the floor rises, very heavenly |
+| any chord both songs own | that same chord | you never notice a change |
+
+End the row of bars on that chord. Then the change of key is something the first song does, not something done to it.
+
+**Send a melody across the border.** Keep the first song's `other` part running after the pivot, moved into the new key with `shift`, while the second song's bass and drums play under it. The tune stays and the ground changes. Fade it over 8 bars or more, or let it live on softly inside the second song.
+
+**Fewer synths.** In the crossing the songs should be at least 5 dB louder than everything you add. A pad around -28 is glue. A pad at -22 is a third band.
+
+**No holes.** Never stop everything for a beat before the second song lands. It is an old trick, it sounds like a mistake here, and the beat never stops.
+
+The `natural` checks look for all of this: gaps, sudden changes of tone, bars that come round too often, and synths that are too loud.
+
+## Two different feels: let the pulse stay
+
+Say one song runs at 93 with a straight beat and the other at 62 with a rolling one. That is too far to bend. But 93 is one and a half times 62, so their quick notes are exactly equally fast. Do not slow anything down:
+
+1. Bend the first song a little until the quick notes match (90 to 93).
+2. Cross in two scenes. The first one runs in the first song's feel. The second one runs in the second song's tempo.
+3. In the second scene, keep the first song's hats and music going with `pace: 1.5`. Three of its beats now pass in two of the new ones.
+
+The hats never change. Only the place where you nod your head does. Half and double time work the same way with `pace: 2` and `pace: 0.5`.
+
 ## Before it starts: leave while it is strong
 
 The most common mistake happens before the crossing. The first song winds down, its drums stop, its highs fade, and for half a minute nothing carries you. Then the crossing has to start from nothing.
@@ -19,7 +61,11 @@ Do not muffle that beat to make it fit. A drum loop behind a low filter is exact
 
 ## After it ends: don't switch off the light
 
-The same thing can happen on the other side. The crossing is bright, and then the second song starts with a dark verse that has no hats. It isn't wrong, but after all that light it feels like a door closing. Let the first song's hats run on, thin and quiet (`highpass: 5000`, around -5), until the second song brings its own. The checks mention it when the highs fall by more than 6 dB.
+The same thing can happen on the other side. The crossing is bright, and then the second song starts with a dark verse that has no hats. It isn't wrong, but after all that light it feels like a door closing. Let the first song's hats run on, thin and quiet (`highpass: 5000`, around -5), until the second song brings its own. Some songs never do. Their beat is all kick and bass, up to 25 dB darker than the song before. Then let the hats stay for the whole song.
+
+The synths need the same care. If the crossing ends with the pad's filter wide open, start the next pad just as open and close it over the first 8 bars, inside the song.
+
+Pads and arps that carry on from the crossing need `fade_in: 0.05`. Without it they start again from nothing, and you hear a small dip right on the seam. The checks mention it when the highs fall by more than 6 dB.
 
 ## The bass
 
@@ -38,7 +84,7 @@ Think of five things that change hands. Never move two of them in the same bar.
 | 16 | the pivot: the key moves to the second song, and the bass with it if it hasn't yet, with a `boom`. The beat does not change here |
 | 16 to 24 | the second song's tune answers. Its drums take over from the first song's |
 | 24 to 31 | both tunes at once, panned apart. The first song's drums fade to nothing |
-| 28 to 32 | a `riser` into the second song |
+| 28 to 32 | a `swell` made from the second song's first chord, and only a hint of `riser`. A loud riser stops dead on the seam and sounds like a cut |
 
 ## Tempo
 
@@ -65,4 +111,4 @@ The lead is what makes it a meeting and not a fade.
 
 ## Loops
 
-Take the beat loop from bars where the drums play their plainest pattern, and the music loop from bars with little voice in them. `heaven listen` suggests both. The suggestion is about cleanliness. The choice is about which bars you would recognise with your eyes closed.
+When you do need a loop, take the beat from bars where the drums play their plainest pattern, and the music from bars with little voice in them. Give it several takes, `bars: [[16, 4], [40, 4], [56, 8]]`, and it plays them in turn. `heaven listen` suggests clean ones. The suggestion is about cleanliness. The choice is about which bars you would recognise with your eyes closed.

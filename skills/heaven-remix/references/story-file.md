@@ -67,17 +67,21 @@ An open floor. Only what you put in `layers` plays.
 
 | layer | what it does | settings besides `at`, `for`, `level` |
 |---|---|---|
-| `loop` | loops bars of a song | `song`, `stems` (any of `drums` `bass` `other` `vocals`), `bars: [first, count]`, `shift`, `follow`, `highpass`, `lowpass`, `wash` (reverb) |
+| `loop` | plays bars of a song, straight through or round and round | `song`, `stems` (any of `drums` `bass` `other` `vocals`), `bars: [first, count]` or several takes in turn `[[16, 4], [40, 8]]`, `shift`, `follow`, `pace`, `highpass`, `lowpass`, `wash` (reverb) |
+| `phrase` | a small moment of a song, exactly as recorded, wherever you want it again | `song`, `stems`, `from: [bar, bars]`, `lands: [bars]`, `lead` (how many bars of it come before the landing), `shift`, `highpass`, `lowpass`, `wash`, `echo` (beats), `pan` |
+| `swell` | a coming moment played backwards as reverb, like a breath in | `song`, `stems`, `from: [bar, bars]`, `shift` |
 | `pad` | long warm chords | `open: [from, to]`, `pump`, `bright`, `center` (middle note, 62 is D4) |
 | `arp` | running plucked notes | `open`, `per_beat`, `low` (lowest note), `echo` (beats) |
 | `tune` | a singing lead | `notes: "E5:2 G5:1 r:1"` (note, octave, beats), `times`, `open`, `pan` (-1 to 1) |
-| `choir` | a held note of the singer, stretched into a cloud | `song`, `from: [bar, bars]`, `shift` |
+| `choir` | a held note of the singer, stretched into a cloud. `stem: other` does it with a chord of the band | `song`, `from: [bar, bars]`, `stem`, `shift` |
 | `halo` | the singing an octave up and down, as reverb | `song` (the one playing), `shifts` |
 | `echoes` | the ends of lines drift away | `song` (the one playing) |
 | `riser` | rushing air into the next moment | |
 | `boom` | one deep soft hit | |
 
 `follow: true` makes a loop play the scene's chords. The engine looks for bars of that song with the same chord, or moves the nearest one. `bars` then limits where it may look, and `shift` says which move to prefer.
+
+`pace` is how many of the song's beats pass in one beat of the scene: `2` for double time, `1.5` for a straight song inside a rolling one. See `crossing.md`.
 
 `highpass` and `lowpass` take a frequency or a line: `[[0, 900], [8, 60]]`.
 
@@ -89,7 +93,7 @@ An open floor. Only what you put in `layers` plays.
 
 ```
 heaven doctor                         is everything installed
-heaven listen song.mp3 --name first   split it and map it (--bpm, --bar-at to correct)
+heaven listen song.mp3 --name first   split it and map it (--bpm, --bar-at to correct, any tempo)
 heaven map first --every 1            the map again, bar by bar
 heaven hum first 40 4                 strongest melody notes in bars 40 to 44
 heaven plan first second              write a first story (--full, --weave third, --bars 24)
