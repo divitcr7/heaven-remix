@@ -32,6 +32,14 @@ Synths only play the songs' own chords. If a chord is wrong in the chart, fix th
 - `halo`: the same singing an octave up and down, only as reverb. Around -13 in choruses. People notice it when it stops.
 - `choir`: one held note, stretched into a cloud. Around -29. Pick a long vowel, and check it with `heaven hum` so its note fits.
 
+## Leave the bare parts bare
+
+Some songs hit because there is almost nothing in them: a kick, a deep bass, a voice. Every loop, hat and melody you add there takes something away.
+
+- If the song's own `music` sits more than 15 dB below its drums, that emptiness is the style. Give it a pad and room, nothing that plays notes in a rhythm of its own.
+- Where the drums drop out on purpose, do not fill the hole.
+- No `halo` with `shifts: [-12]` on rap. An octave down turns a voice into a monster.
+
 ## Growth
 
 A remix that is heavenly from the first second has nowhere to go.

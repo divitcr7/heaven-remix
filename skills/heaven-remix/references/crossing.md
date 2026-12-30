@@ -30,7 +30,7 @@ Some crossings sound assembled, like furniture. That happens when they are built
 
 End the row of bars on that chord. Then the change of key is something the first song does, not something done to it.
 
-**Send a melody across the border.** Keep the first song's `other` part running after the pivot, moved into the new key with `shift`, while the second song's bass and drums play under it. The tune stays and the ground changes. Fade it over 8 bars or more, or let it live on softly inside the second song.
+**Send a melody across the border.** Keep the first song's `other` part running after the pivot, moved into the new key with `shift`, while the second song's bass and drums play under it. The tune stays and the ground changes. Two limits: every long note has to fit the new chords, and it has to be gone before the second singer starts. A borrowed melody under a rap or a bare verse does not sound like a bond between two songs. It sounds like a mistake.
 
 **Fewer synths.** In the crossing the songs should be at least 5 dB louder than everything you add. A pad around -28 is glue. A pad at -22 is a third band.
 
@@ -61,7 +61,7 @@ Do not muffle that beat to make it fit. A drum loop behind a low filter is exact
 
 ## After it ends: don't switch off the light
 
-The same thing can happen on the other side. The crossing is bright, and then the second song starts with a dark verse that has no hats. It isn't wrong, but after all that light it feels like a door closing. Let the first song's hats run on, thin and quiet (`highpass: 5000`, around -5), until the second song brings its own. Some songs never do. Their beat is all kick and bass, up to 25 dB darker than the song before. Then let the hats stay for the whole song.
+The same thing can happen on the other side. The crossing is bright, and then the second song starts with a dark verse that has no hats. It isn't wrong, but after all that light it feels like a door closing. Let the first song's hats run on, thin and quiet (`highpass: 5000`, around -5), until the second song brings its own. Some songs never do. Their beat is all kick and bass, up to 25 dB darker than the song before. Then let the hats and the bright synths walk 6 to 8 bars into the new song and fade there. Do not paint over the whole song to keep it bright. Dark may be exactly why people love it.
 
 The synths need the same care. If the crossing ends with the pad's filter wide open, start the next pad just as open and close it over the first 8 bars, inside the song.
 

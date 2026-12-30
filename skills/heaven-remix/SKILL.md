@@ -92,6 +92,8 @@ Give them the files, tell them which one to play on what, and point to two or th
 
 When they answer with a feeling ("it drags at 4:30", "too pushy"), find that moment in the timeline and translate it with `references/fixes.md`. Change that part and leave the rest alone.
 
+This matters most when they already love a version. Everything outside the part they named is finished: keep its scenes and settings letter for letter, and compare the new render with the old one before you hand it over. If a stretch they did not mention sounds different, you broke it, however good your checks look.
+
 ## Lines you don't cross
 
 - Every voice belongs to the song it came from. Echo it, stretch it into a choir, move it an octave. Never add another singer and never imitate a real one.
